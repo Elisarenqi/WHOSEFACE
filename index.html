@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>WHOSE FACE?</title>
+<meta name="description" content="Who owns your face? Een interactief kunstwerk in vier fases.">
+<meta property="og:title" content="WHOSE FACE?">
+<meta property="og:description" content="Who owns your face? Een interactief kunstwerk in vier fases.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700&display=swap">
+<style>
+/* ---------- ALGEMEEN: geldt voor alle fases ---------- */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{--grond:#F2F0EC;--kleur:#A2AC9E;margin:0;min-height:100vh;background:var(--grond);color:#443D35;color-scheme:light;font:300 16px/1.5 "Poppins",system-ui,sans-serif;overflow-x:clip;transition:background .4s}
+h1,h2{font:700 clamp(32px,4.6vw,52px)/1.05 Poppins,system-ui,sans-serif;margin:0;text-wrap:balance}
+p{margin:0;max-width:52ch}
+button{font:600 16px/1.2 "Poppins",system-ui,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:4px;background:#443D35;color:#F2F0EC;cursor:pointer}
+button:disabled{background:#D6CFCA;color:#443D35cc;cursor:default}
+button.rustig{background:none;color:#443D35;box-shadow:inset 0 0 0 2px #443D3580}
+:focus-visible{outline:3px solid #443D35;outline-offset:3px}
+svg,.foto{display:block;width:100%;aspect-ratio:5/6}
+.foto{position:relative}.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+main{position:relative;max-width:1240px;margin:auto;padding:clamp(16px,3vw,36px) max(16px,3vw) 48px}
+.knoppen{display:flex;flex-wrap:wrap;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ---------- MENU MET DE VIER FASES ---------- -->
+<style>
+nav{position:relative;display:grid;grid-template-columns:repeat(4,1fr);z-index:1}
+nav button{background:none;color:#443D35cc;border-radius:0;border-bottom:3px solid #443D3530;padding:12px 4px;font-size:clamp(13px,1.6vw,16px)}
+nav button:disabled{background:none;color:#443D3580}
+nav button[aria-current]{color:#443D35;border-color:var(--kleur)}
+#spook{position:fixed;inset:0;display:grid;place-items:center;opacity:.07;pointer-events:none}
+#spook>*{width:min(100vw,83vh)}
+#spook svg>rect,#spook svg>path:first-of-type{display:none}  /* alleen het gezicht, geen achtergrond */
+</style>
+<div id="spook" aria-hidden="true"></div>
+<nav aria-label="Fases">
+  <button id="nav1">1 Select</button>
+  <button id="nav2">2 Merge</button>
+  <button id="nav3">3 Recognize</button>
+  <button id="nav4">4 Delete</button>
+</nav>
+
+<main>
+
+<!-- ---------- FASE 1: SELECT ---------- -->
+<style>
+#fase1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,44px);align-items:center}
+#fase1 header{container-type:inline-size;display:grid;gap:18px;justify-items:start}
+#fase1 h1{font-size:min(52px,10cqi);white-space:nowrap}
+#galerij{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#galerij button{position:relative;padding:0;background:none;color:#443D35;border-radius:0;text-align:left}
+#galerij span{display:block;padding:6px 2px 10px}
+#galerij svg,#galerij .foto{transition:opacity .2s}
+#galerij.vol button:not([aria-pressed=true]) :is(svg,.foto){opacity:.35}
+#galerij [aria-pressed=true]{z-index:1}
+#galerij [aria-pressed=true] :is(svg,.foto){outline:5px solid #443D35}
+@media(max-width:820px){#fase1{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="fase1">
+  <header>
+    <h1>WHOSE FACE?</h1>
+    <p><b>Who owns your face?</b><br>Kies twee gezichten. Niemand vraagt ze om toestemming.</p>
+    <button id="naarMerge" disabled>Kies nog 2 gezichten</button>
+  </header>
+  <div id="galerij"></div>
+</section>
+
+<!-- ---------- FASE 2: MERGE ---------- -->
+<style>
+#fase2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+#fase2>div:last-child{display:grid;gap:22px}
+#mengsel{width:min(100%,62vh);justify-self:end}
+#mengnaam{font:700 clamp(24px,3vw,34px)/1 Poppins,system-ui,sans-serif}
+.schuif{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:14px;align-items:center;font-size:14px;text-align:center}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(#443D35,#443D35) center/100% 4px no-repeat;cursor:grab}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:44px;border-radius:4px;background:var(--kleur);border:3px solid #fff}
+input[type=range]::-moz-range-thumb{width:16px;height:38px;border-radius:4px;background:var(--kleur);border:3px solid #fff}
+@media(max-width:640px){#fase2{grid-template-columns:minmax(0,1fr)}#mengsel{width:min(100%,42vh);justify-self:center}}
+</style>
+<section id="fase2" hidden>
+  <div id="mengsel"></div>
+  <div>
+    <h2>Van wie is dit gezicht eigenlijk?</h2>
+    <p id="mengnaam"></p>
+    <div class="schuif">
+      <div id="linksKlein"></div>
+      <input type="range" id="schuifbalk" min="0" max="100" step="any" value="50" aria-label="Hoeveel van het tweede gezicht is zichtbaar">
+      <div id="rechtsKlein"></div>
+    </div>
+    <p id="verhouding"></p>
+    <div class="knoppen"><button id="naarRecognize">Wie herken je?</button></div>
+  </div>
+</section>
+
+<!-- ---------- FASE 3: RECOGNIZE ---------- -->
+<style>
+#fase3{display:grid;gap:22px;justify-items:center;text-align:center}
+#paar{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(100%,66vh)}
+#paar p{padding-top:8px}
+</style>
+<section id="fase3" hidden>
+  <h2 id="vraag"></h2>
+  <div id="paar"></div>
+  <p id="uitleg" aria-live="polite"></p>
+  <div class="knoppen" id="antwoorden">
+    <button id="ja">Ja, dezelfde persoon</button>
+    <button id="nee">Nee, twee personen</button>
+  </div>
+  <button id="volgende" hidden></button>
+</section>
+
+<!-- ---------- FASE 4: DELETE ---------- -->
+<style>
+#fase4{display:grid;gap:22px;justify-items:center;text-align:center}
+#kopieen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+#kopieen>div{display:grid;gap:10px}
+#kopieen .beeld{transition:opacity .5s,filter .5s}
+#kopieen button{padding-inline:6px}
+@media(max-width:640px){#kopieen{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,46vh)}}
+</style>
+<section id="fase4" hidden>
+  <h2 id="deleteTitel"></h2>
+  <p id="status" aria-live="polite"></p>
+  <div id="kopieen"></div>
+  <button id="opnieuw" hidden>Begin opnieuw</button>
+</section>
+
+</main>
+
+<script>
+{
+/* =====================================================
+   1. DE GEZICHTEN
+   Elk gezicht is een lijstje met getallen en kleuren.
+   Eigen foto's gebruiken? Zet bij ELK gezicht erbij:
+       foto: "fotos/noor.jpg"
+   Dan gebruikt de site de foto in plaats van de tekening.
+   Zorg dat de ogen op elke foto op dezelfde plek zitten.
+   ===================================================== */
+
+// Kapsels: "buiten" is de buitenrand van het haar, "lijn" is de haarlijn.
+const KAPSELS = {
+  kort:  { buiten:[[82,165],[76,130],[86,88],[115,62],[150,54],[185,62],[214,88],[224,130],[218,165]],
+           lijn:[[82,168],[90,130],[104,110],[150,104],[196,110],[210,130],[218,168]] },
+  kuif:  { buiten:[[82,165],[77,125],[78,80],[106,42],[155,32],[202,48],[220,90],[224,130],[218,165]],
+           lijn:[[82,165],[90,128],[102,110],[142,112],[190,92],[208,128],[218,165]] },
+  lang:  { buiten:[[52,350],[60,210],[72,104],[108,58],[150,47],[192,58],[228,104],[240,210],[248,350]],
+           lijn:[[80,225],[84,150],[104,134],[150,138],[196,134],[216,150],[220,225]] },
+  bob:   { buiten:[[62,262],[62,180],[74,98],[108,60],[150,50],[192,60],[226,98],[238,180],[238,262]],
+           lijn:[[80,245],[85,172],[96,138],[150,136],[204,138],[215,172],[220,245]] },
+  afro:  { buiten:[[62,215],[34,152],[46,80],[92,32],[150,16],[208,32],[254,80],[266,152],[238,215]],
+           lijn:[[80,185],[86,140],[106,114],[150,106],[194,114],[214,140],[220,185]] },
+  golf:  { buiten:[[54,285],[46,205],[62,112],[100,60],[150,44],[204,58],[240,112],[254,205],[246,285]],
+           lijn:[[78,235],[88,165],[96,124],[126,92],[186,112],[212,165],[222,235]] },
+  kaal:  { buiten:[[84,160],[84,130],[97,96],[122,78],[150,74],[178,78],[203,96],[216,130],[216,160]],
+           lijn:[[84,160],[87,130],[101,98],[150,78],[199,98],[213,130],[216,160]] }
+};
+
+// Een gemiddeld gezicht. Hieronder staat per persoon alleen wat anders is.
+const BASIS = {
+  breed:69, kaak:50, kin:268,              // vorm van het hoofd
+  oogY:166, oogAfstand:31, oogBreed:16, oogHoog:6,
+  wenkbrauw:6, wenkHoek:0,
+  neusBreed:14, neusY:206,
+  mondY:232, mondBreed:25, lipBoven:6, lipOnder:9, lach:2,
+  baard:0, bril:0, oorbel:0, sproet:0, rimpel:0, vlecht:0, staart:0, wimper:1.2   // 0 = niet, 1 = wel
+};
+
+const GEZICHTEN = [
+  { ...BASIS, naam:"Noor",  achter:"#dbcad0", huid:"#edb995", haar:"#5a2618", kleding:"#2f4a6d", oog:"#4d7a57", lip:"#c04a4a", ...KAPSELS.lang, sproet:1, kaak:44, lipOnder:10, vlecht:1 },
+  { ...BASIS, naam:"Daan",  achter:"#bfc6c6", huid:"#f0c3a2", haar:"#d79a45", kleding:"#26324f", oog:"#3f78a8", lip:"#c87a6c", ...KAPSELS.kuif, kaak:60, breed:71, kin:274, wenkbrauw:8, mondBreed:27, lipBoven:4, lipOnder:6, wimper:0 },
+  { ...BASIS, naam:"Amara", achter:"#d6cfca", huid:"#7a452c", haar:"#1c1113", kleding:"#8c2f45", oog:"#2c1710", lip:"#8e2f3b", ...KAPSELS.afro, oorbel:1, neusBreed:18, lipBoven:9, lipOnder:12, oogBreed:18, oogHoog:7, kaak:46 },
+  { ...BASIS, naam:"Wei",   achter:"#a2ac9e", huid:"#efc79b", haar:"#17151c", kleding:"#3b2a63", oog:"#2a1a14", lip:"#c8565c", ...KAPSELS.bob, breed:73, kaak:47, kin:262, oogHoog:4.4, oogBreed:17, wenkHoek:-2, neusY:202, mondY:228, mondBreed:21 },
+  { ...BASIS, naam:"Yusuf", achter:"#dbcad0", huid:"#bd8157", haar:"#1a1214", kleding:"#37474f", oog:"#3b2213", lip:"#a25a4c", ...KAPSELS.kort, baard:1, wenkbrauw:10, neusBreed:17, neusY:210, kaak:56, kin:276, mondY:236, wimper:0 },
+  { ...BASIS, naam:"Ingrid",achter:"#bfc6c6", huid:"#f3cdb6", haar:"#d9d5da", kleding:"#5b1f4d", oog:"#5b87a6", lip:"#bb3f55", ...KAPSELS.golf, bril:1, rimpel:1, breed:67, wenkbrauw:4, lipBoven:4, lipOnder:6, lach:4 },
+  { ...BASIS, naam:"Kofi",  achter:"#d6cfca", huid:"#5a3222", haar:"#2c1a15", kleding:"#1f5c57", oog:"#22110c", lip:"#7c3a38", ...KAPSELS.kaal, breed:72, kaak:59, kin:274, neusBreed:20, lipBoven:8, lipOnder:11, mondBreed:29, lach:5, wenkbrauw:7, bril:1, wimper:0 },
+  { ...BASIS, naam:"Rosa",  achter:"#a2ac9e", huid:"#d59a70", haar:"#33170f", kleding:"#b5562b", oog:"#5b3417", lip:"#b8323f", ...KAPSELS.golf, oorbel:1, wenkbrauw:8, wenkHoek:3, lipBoven:8, lipOnder:11, kaak:42, oogBreed:18, oogHoog:7, staart:1 }
+];
+
+/* =====================================================
+   2. TWEE GEZICHTEN MENGEN
+   deel = 0  -> helemaal gezicht a
+   deel = 1  -> helemaal gezicht b
+   ===================================================== */
+const getal = (a, b, deel) => a + (b - a) * deel;
+
+function mengKleur(a, b, deel) {             // "#ff0000" -> rood, groen, blauw apart mengen
+  let uit = "#";
+  for (const i of [1, 3, 5]) {
+    const waarde = getal(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), deel);
+    uit += Math.round(waarde).toString(16).padStart(2, "0");
+  }
+  return uit;
+}
+const donker = (kleur, hoeveel) => mengKleur(kleur, "#14060f", hoeveel);
+const licht  = (kleur, hoeveel) => mengKleur(kleur, "#ffffff", hoeveel);
+
+function mengNaam(a, b, deel) {              // Noor + Daan -> Noan
+  if (deel <= 0) return a;
+  if (deel >= 1) return b;
+  return a.slice(0, Math.max(1, Math.round(a.length * (1 - deel)))) +
+         b.slice(Math.min(b.length - 1, Math.round(b.length * (1 - deel))));
+}
+
+function meng(a, b, deel) {
+  const nieuw = {};
+  for (const k in a) {
+    if (k === "naam") nieuw[k] = mengNaam(a[k], b[k], deel);
+    else if (k === "foto") continue;
+    else if (typeof a[k] === "number") nieuw[k] = getal(a[k], b[k], deel);
+    else if (typeof a[k] === "string") nieuw[k] = mengKleur(a[k], b[k], deel);
+    else nieuw[k] = a[k].map((punt, i) => [getal(punt[0], b[k][i][0], deel), getal(punt[1], b[k][i][1], deel)]);
+  }
+  return nieuw;
+}
+
+/* =====================================================
+   3. EEN GEZICHT TEKENEN (als SVG)
+   ===================================================== */
+let teller = 0;   // elke tekening krijgt een eigen nummer
+
+// Maakt een vloeiende lijn door een rij punten
+function vloeiend(p, dicht) {
+  const n = p.length, pak = i => dicht ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))];
+  let d = "";
+  for (let i = 0; i < (dicht ? n : n - 1); i++) {
+    const [a, b, c, e] = [pak(i - 1), pak(i), pak(i + 1), pak(i + 2)];
+    d += `C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+
+function tekenGezicht(g) {
+  const M = 150, I = "#1c1418", b = g.breed, k = g.kaak, y = g.oogY, ny = g.neusY, my = g.mondY, mb = g.mondBreed;
+  const lijn = `stroke="${I}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const rechts = [[M + b * .7, 87], [M + b, 138], [M + b * .95, 190], [M + k, 236], [M + k * .46, g.kin - 5]];
+  const links = rechts.map(([x, h]) => [2 * M - x, h]).reverse();
+  const hoofd = `M${M},72` + vloeiend([[M, 72], ...rechts, [M, g.kin], ...links], true);
+  const terug = g.buiten.slice(1, 8).reverse();
+  const haarVoor = `M${g.lijn[0]}` + vloeiend(g.lijn) + `L${terug[0]}` + vloeiend(terug) + "Z";
+  const beide = f => f(-1) + f(1);
+
+  const id = "oog" + (++teller);
+  const oog = s => {
+    const x = M + s * g.oogAfstand, h = g.oogHoog + 3, w = g.oogBreed + 1, n = id + (s < 0 ? "l" : "r");
+    const X = d => x + s * d;   // d > 0 is naar de buitenkant
+    const boven = `M${X(-w)},${y + 3}C${X(-w * .5)},${y - h} ${X(w * .45)},${y - h - 2} ${X(w)},${y - 2}`;
+    const vorm = boven + `C${X(w * .55)},${y + h} ${X(-w * .45)},${y + h} ${X(-w)},${y + 3}Z`;
+    const wimpers = [[.15, -h - 1, 3, -5], [.5, -h + 1, 5, -5], [.8, -h + 3, 6, -4], [1, -2, 7, -3]]
+      .map(([d, dy, lx, ly]) => `M${X(w * d)},${y + dy}q${s * lx * .6},${ly * .3} ${s * lx * g.wimper},${ly * g.wimper}`).join("");
+    const brauw = donker(g.haar, .2);
+    return `
+      <clipPath id="${n}"><path d="${vorm}"/></clipPath>
+      <path d="${vorm}" fill="#fdf8f5"/>
+      <g clip-path="url(#${n})">
+        <circle cx="${x}" cy="${y}" r="8.6" fill="${donker(g.oog, .45)}"/>
+        <circle cx="${x}" cy="${y + 1}" r="7" fill="${g.oog}"/>
+        <ellipse cx="${x}" cy="${y + 5}" rx="5" ry="2.6" fill="${licht(g.oog, .45)}" opacity=".7"/>
+        <circle cx="${x}" cy="${y}" r="3.6" fill="#140a0e"/>
+        <path d="${boven}" fill="none" stroke="#3a2028" stroke-width="7" opacity=".25"/>
+      </g>
+      <circle cx="${x - 3}" cy="${y - 3}" r="2.5" fill="#fff"/><circle cx="${x + 3}" cy="${y + 3}" r="1.2" fill="#fff"/>
+      <path d="${boven}" fill="none" stroke="${I}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="${wimpers}" opacity="${Math.min(1, g.wimper)}" fill="none" stroke="${I}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M${X(w)},${y - 1}C${X(w * .55)},${y + h} ${X(-w * .2)},${y + h - 1} ${X(-w * .6)},${y + 6}" fill="none" stroke="${donker(g.huid, .55)}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M${X(-w * .75)},${y - h + 1}Q${x},${y - h - 9} ${X(w * .9)},${y - h}" fill="none" stroke="${donker(g.huid, .35)}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M${X(-18)},${y - 21}Q${X(2)},${y - 31 - g.wenkHoek} ${X(23)},${y - 22 - g.wenkHoek}Q${X(3)},${y - 28 + g.wenkbrauw * .5} ${X(-17)},${y - 21 + g.wenkbrauw * .6}Z" fill="${brauw}" stroke="${brauw}" stroke-width="1" stroke-linejoin="round" opacity=".9"/>
+      <ellipse cx="${X(9)}" cy="${y + 28}" rx="13" ry="7" fill="#e58a8f" opacity=".25"/>`;
+  };
+  const vlecht = s => [0, 1, 2, 3].map(i => `<ellipse cx="${M + s * (b + 8 + i * 2)}" cy="${232 + i * 27}" rx="${17 - i * 2}" ry="18" fill="${g.haar}" ${lijn}/>`).join("");
+
+  return `<svg viewBox="0 0 300 360" role="img" aria-label="Portret van ${g.naam}">
+    <rect width="300" height="360" fill="${g.achter}"/>
+    <path d="M150,50a130,130 0 1 1 -1,0Z" fill="${licht(g.achter, .35)}"/>
+    <g opacity="${g.staart || 0}"><path d="M165,62C215,0 282,60 250,140C245,175 265,195 275,205C215,215 210,150 220,110Z" fill="${g.haar}" ${lijn}/></g>
+    <path d="M${g.buiten[0]}${vloeiend(g.buiten)}Z" fill="${g.haar}" ${lijn}/>
+    <path d="M28,362C32,316 72,306 113,294L187,294C228,306 268,316 272,362Z" fill="${g.kleding}" ${lijn}/>
+    <path d="M113,294L150,356L187,294Z" fill="#fff" ${lijn}/>
+    <path d="M113,235V294Q150,326 187,294V235Z" fill="${g.huid}" ${lijn}/>
+    <path d="M115,248Q150,300 185,248V272Q150,308 115,272Z" fill="${donker(g.huid, .18)}"/>
+    ${beide(s => `<path d="M${M + s * 37},294L${M},320L${M + s * 14},344Z" fill="#fff" ${lijn}/><path d="M${M + s * 39},296L${M + s * 62},322L${M + s * 44},328L${M + s * 52},340L${M},360" fill="none" ${lijn}/>`)}
+    <g opacity="${g.vlecht || 0}">${beide(vlecht)}</g>
+    ${beide(s => `<ellipse cx="${M + s * (b + 3)}" cy="180" rx="11" ry="19" fill="${g.huid}" ${lijn}/>`)}
+    <g opacity="${g.oorbel}" fill="#ffd76a">${beide(s => `<circle cx="${M + s * (b + 5)}" cy="204" r="6" stroke="${I}" stroke-width="2"/>`)}</g>
+    <path d="${hoofd}" fill="${g.huid}" ${lijn}/>
+    <path opacity="${g.baard * .9}" d="M${M - k},212Q${M - 25},228 ${M},214Q${M + 25},228 ${M + k},212Q${M + k * .6},${g.kin} ${M},${g.kin}Q${M - k * .6},${g.kin} ${M - k},212Z" fill="${donker(g.haar, .1)}"/>
+    ${beide(oog)}
+    <path d="M153,${y + 8}L155,${ny}Q152,${ny + 5} 144,${ny + 2}" fill="none" ${lijn}/>
+    <path d="M${M - mb},${my - g.lach}Q${M},${my + g.lipOnder + 5} ${M + mb},${my - g.lach}Q${M},${my - 1} ${M - mb},${my - g.lach}Z" fill="${g.lip}" stroke="${I}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="${haarVoor}" fill="${g.haar}" ${lijn}/>
+    <path d="M${M - 38},92Q${M - 12},68 ${M + 22},72" fill="none" stroke="${licht(g.haar, .35)}" stroke-width="5" stroke-linecap="round"/>
+    <g opacity="${g.bril}" fill="#ffffff26" stroke="${I}" stroke-width="4">${beide(s => `<rect x="${M + s * g.oogAfstand - 24}" y="${y - 17}" width="48" height="36" rx="13"/>`)}<path fill="none" d="M${M - g.oogAfstand + 24},${y - 5}Q150,${y - 11} ${M + g.oogAfstand - 24},${y - 5}"/></g>
+  </svg>`;
+}
+
+// Toont een mengsel: foto's over elkaar heen, of anders een tekening
+function toon(a, b, deel) {
+  if (a.foto && b.foto) {
+    return `<div class="foto"><img src="${a.foto}" alt="${a.naam}"><img src="${b.foto}" alt="" style="opacity:${deel}"></div>`;
+  }
+  return tekenGezicht(meng(a, b, deel));
+}
+
+/* =====================================================
+   4. DE VIER FASES
+   ===================================================== */
+const $ = id => document.getElementById(id);   // korter dan steeds getElementById typen
+const RONDES = [15, 35, 55];                   // % van het andere gezicht in fase 3
+const VAAGHEID = [1, .5, .26, .13];            // zichtbaarheid na 0, 1, 2 en 3 keer verwijderen
+
+let gekozen = [];                 // de nummers van de twee gekozen gezichten
+let deel = 0.5;                   // stand van de schuifbalk (0 tot 1)
+let ronde = 0, antwoorden = [];   // fase 3
+let verwijderd = [0, 0, 0, 0];    // fase 4: hoe vaak is elke kopie verwijderd?
+
+const eerste = () => GEZICHTEN[gekozen[0]];
+const tweede = () => GEZICHTEN[gekozen[1]];
+
+function gaNaar(fase) {
+  for (let i = 1; i <= 4; i++) {
+    $("fase" + i).hidden = i !== fase;
+    $("nav" + i).toggleAttribute("aria-current", i === fase);
+  }
+  if (fase === 1) kleurPagina("#a2ac9e");
+  if (fase === 2) toonMerge();
+  if (fase === 3) { ronde = 0; antwoorden = []; toonRonde(); }
+  if (fase === 4) { verwijderd = [0, 0, 0, 0]; startDelete(); }
+  scrollTo(0, 0);
+}
+
+function kleurPagina(kleur) {
+  document.body.style.setProperty("--kleur", donker(kleur, .2));
+  document.body.style.setProperty("--grond", mengKleur(kleur, "#f2f0ec", .85));
+}
+
+/* ----- Fase 1: twee gezichten kiezen ----- */
+$("galerij").innerHTML = GEZICHTEN.map((g, i) =>
+  `<button data-nr="${i}" aria-pressed="false">${toon(g, g, 0)}<span>${g.naam}</span></button>`).join("");
+
+$("galerij").onclick = e => {
+  const knop = e.target.closest("button");
+  if (!knop) return;
+  const nr = Number(knop.dataset.nr);
+  if (gekozen.includes(nr)) gekozen = gekozen.filter(x => x !== nr);   // nog een keer klikken = uit
+  else gekozen = [...gekozen, nr].slice(-2);                            // bewaar alleen de laatste twee
+  toonKeuze();
+};
+
+function toonKeuze() {
+  for (const knop of $("galerij").children) knop.setAttribute("aria-pressed", gekozen.includes(Number(knop.dataset.nr)));
+  const klaar = gekozen.length === 2;
+  $("galerij").classList.toggle("vol", klaar);
+  $("naarMerge").disabled = !klaar;
+  $("naarMerge").textContent = klaar ? `Voeg ${eerste().naam} en ${tweede().naam} samen` :
+    gekozen.length === 1 ? "Kies nog 1 gezicht" : "Kies nog 2 gezichten";
+  for (const i of [2, 3, 4]) $("nav" + i).disabled = !klaar;
+  deel = doel = 0.5;
+  $("schuifbalk").value = 50;
+}
+
+/* ----- Fase 2: mengen met de schuifbalk ----- */
+function toonMerge() {
+  const a = eerste(), b = tweede(), achter = mengKleur(a.achter, b.achter, deel);
+  $("mengsel").innerHTML = toon(a, b, deel);
+  $("linksKlein").innerHTML = toon(a, a, 0) + a.naam;
+  $("rechtsKlein").innerHTML = toon(b, b, 0) + b.naam;
+  $("mengnaam").textContent = mengNaam(a.naam, b.naam, deel);
+  const procent = Math.round(deel * 100);
+  $("verhouding").textContent = `${100 - procent}% ${a.naam}, ${procent}% ${b.naam}. Geen van beiden heeft ja gezegd.`;
+  kleurPagina(achter, donker(achter, .86));
+}
+let doel = .5, beweegt = 0;     // het mengsel glijdt rustig naar de schuifbalk toe
+function glij() {
+  beweegt = 0;
+  if ($("fase2").hidden) { deel = doel; return; }
+  deel += (doel - deel) * .12;
+  if (Math.abs(doel - deel) < .002 || matchMedia("(prefers-reduced-motion:reduce)").matches) deel = doel;
+  toonMerge();
+  if (deel !== doel) beweegt = requestAnimationFrame(glij);
+}
+$("schuifbalk").oninput = e => { doel = e.target.value / 100; if (!beweegt) beweegt = requestAnimationFrame(glij); };
+
+/* ----- Fase 3: lookalikes herkennen ----- */
+function toonRonde() {
+  const a = eerste(), b = tweede();
+  $("vraag").textContent = "Zou je deze twee voor dezelfde persoon aanzien?";
+  $("paar").innerHTML = `<div>${toon(a, a, 0)}<p>${a.naam}</p></div><div>${toon(a, b, RONDES[ronde] / 100)}<p id="wie">Wie is dit?</p></div>`;
+  $("uitleg").textContent = `Vergelijking ${ronde + 1} van ${RONDES.length}`;
+  $("antwoorden").hidden = false;
+  $("volgende").hidden = true;
+}
+
+function geefAntwoord(zelfde) {
+  antwoorden.push(zelfde);
+  $("wie").textContent = `${a100(RONDES[ronde])}% ${eerste().naam}, ${RONDES[ronde]}% ${tweede().naam}`;
+  $("uitleg").textContent = zelfde ? `Voor jou is dit dus ${eerste().naam}. Maar ${eerste().naam} is het niet.`
+                                   : `Voor jou is dit iemand anders. Toch komt het meeste van dit gezicht van ${RONDES[ronde] > 50 ? tweede().naam : eerste().naam}.`;
+  $("antwoorden").hidden = true;
+  $("volgende").hidden = false;
+  $("volgende").textContent = ronde < RONDES.length - 1 ? "Volgende vergelijking" : "Bekijk jouw grens";
+}
+const a100 = p => 100 - p;
+$("ja").onclick = () => geefAntwoord(true);
+$("nee").onclick = () => geefAntwoord(false);
+
+$("volgende").onclick = () => {
+  ronde++;
+  if (ronde < RONDES.length) toonRonde();
+  else if (ronde === RONDES.length) toonGrens();
+  else gaNaar(4);
+};
+
+function toonGrens() {
+  const grens = antwoorden.indexOf(false);     // de eerste keer dat je "nee" zei
+  $("vraag").textContent = grens < 0
+    ? `Zelfs met ${RONDES.at(-1)}% ${tweede().naam} zag jij nog ${eerste().naam}`
+    : `Bij ${RONDES[grens]}% ${tweede().naam} zag jij voor het eerst een ander`;
+  $("uitleg").textContent = "Ook een lookalike kan juridisch een portret van jou zijn, besloot de Hoge Raad in 2022 in de zaak Verstappen/Picnic. Het gaat erom of mensen jou erin herkennen.";
+  $("volgende").textContent = "Haal dit gezicht offline";
+}
+
+/* ----- Fase 4: verwijderen lukt nooit helemaal ----- */
+function startDelete() {
+  const beeld = toon(eerste(), tweede(), deel);
+  $("kopieen").innerHTML = verwijderd.map((_, i) =>
+    `<div><div class="beeld">${beeld}</div><button data-nr="${i}">Verwijder</button></div>`).join("");
+  $("deleteTitel").textContent = "Krijg je je gezicht terug?";
+  $("status").textContent = "Je gezicht is vier keer gekopieerd. Verwijder alle kopieën.";
+  $("opnieuw").hidden = true;
+  const achter = mengKleur(eerste().achter, tweede().achter, deel);
+  kleurPagina(achter, donker(achter, .86));
+}
+
+$("kopieen").onclick = e => {
+  const knop = e.target.closest("button");
+  if (!knop) return;
+  const nr = Number(knop.dataset.nr);
+  verwijderd[nr]++;
+  const beeld = knop.previousElementSibling;
+  beeld.style.opacity = VAAGHEID[verwijderd[nr]];
+  beeld.style.filter = `blur(${verwijderd[nr]}px) grayscale(${verwijderd[nr] / 3})`;
+  knop.textContent = verwijderd[nr] < 3 ? "Verwijder opnieuw" : "Verwijderd";
+  knop.disabled = verwijderd[nr] === 3;
+  $("status").textContent = "Verwijderd. Nog steeds 4 kopieën gevonden.";
+
+  if (verwijderd.every(x => x === 3)) {        // alles 3 keer geprobeerd: het einde
+    $("deleteTitel").textContent = "You tried to delete yourself. But you are still here.";
+    $("status").textContent = "4 kopieën gevonden.";
+    $("opnieuw").hidden = false;
+  }
+};
+
+$("opnieuw").onclick = () => {
+  $("spook").innerHTML = toon(eerste(), tweede(), deel);   // het oude gezicht blijft vaag op de achtergrond staan
+  gekozen = [];
+  toonKeuze();
+  gaNaar(1);
+};
+
+/* ----- Knoppen en start ----- */
+$("naarMerge").onclick = () => gaNaar(2);
+$("naarRecognize").onclick = () => gaNaar(3);
+for (const i of [1, 2, 3, 4]) $("nav" + i).onclick = () => gaNaar(i);
+toonKeuze();
+gaNaar(1);
+}
+</script>
+</body>
+</html>
